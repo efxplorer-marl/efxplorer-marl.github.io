@@ -163,7 +163,7 @@
       </div>
 
       <h2 class="subtitle has-text-centered" style="font-size: 1.4rem; margin: 1.5rem auto 0; max-width: 1200px;">
-        <strong>TL;DR:</strong> <span class="method-name">EFXPLORER</span> promotes <span class="term-explore">individual exploration</span> while <span class="term-task">preserving team performance</span> through an epigraph formulation with adaptive exploration budgets.
+        <strong>TL;DR:</strong> <span class="method-name">EFXPLORER</span> promotes <span class="term-explore">individual exploration</span> while <span class="term-task">preserving team performance</span> using an epigraph reformulation with adaptive exploration budgets.
       </h2>
     </div>
   </div>
@@ -200,9 +200,6 @@
         \end{aligned}
       \]
       </div>
-      <p class="eq-note">
-        Exploration counts only while the team <strong>does not lose task performance</strong>.
-      </p>
     </div>
 
     <div class="method-carousel slide-carousel" id="method-carousel">
@@ -222,28 +219,28 @@
           <div class="contrib-card method-card">
             <h3><span class="contrib-icon"><i class="fas fa-layer-group"></i></span>Overview</h3>
             <p class="method-takeaway">
-              <strong class="method-name">EFXPLORER</strong> maximizes exploration without degrading team return, solved in epigraph form by alternating <strong>policy</strong> and <strong>budget updates</strong>.
+              <strong class="method-name">EFXPLORER</strong> maximizes each agent's intrinsic return while ensuring the team's extrinsic return does not degrade. Via an epigraph reformulation, it alternates between policy updates under a stepwise min-bottleneck and updates of the exploration budgets.
             </p>
           </div>
           <div class="contrib-card method-card">
             <h3><span class="contrib-icon"><i class="fas fa-battery-three-quarters"></i></span>Adaptive exploration budgets</h3>
             <div class="eq">\(m^\ast = \arg\max_{m\in\mathcal{F}_k} \sum_i \hat{z}^{\,i,k,m}_0,\qquad z^{i,k+1}_0 \leftarrow \alpha_z\, \hat{z}^{\,i,k,m^\ast}_0 + (1-\alpha_z)\, z^{i,k}_0\)</div>
             <p class="method-takeaway">
-              The budget \(z^i\) is the <strong>intrinsic return each agent must achieve</strong>; it grows only toward rollouts that <strong>beat the running task reference</strong>.
+              The outer loop grows the <strong>intrinsic return budgets</strong> \(z^i\) only from rollouts whose task return beats a running reference, moving them toward the one with the largest collective intrinsic return at rate \(\alpha_z\).
             </p>
           </div>
           <div class="contrib-card method-card">
             <h3><span class="contrib-icon"><i class="fas fa-compress-alt"></i></span>Stepwise epigraph bottleneck</h3>
             <div class="eq">\(\mathcal{B}^{\mathrm{epi}}_{i} = \min\{\textcolor{#b91c1c}{A^{\mathrm{ext}}_{\hat{\boldsymbol{\pi}}}(s_t,\mathbf{a}_t)},\; \textcolor{#1d4ed8}{S^{\mathrm{int}}_{i}(\tilde{s}^i_t,\mathbf{a}_t)}\}\)</div>
             <p class="method-takeaway">
-              Each agent explores only when it <strong>does not hurt the team's task advantage</strong>.
+              The episode-level constraint is turned into a per-step signal by augmenting the state with the remaining budget. Each agent's update is driven by the smaller of the <strong>reference task advantage</strong> and its <strong>intrinsic surplus</strong>, so exploration proceeds only while it does not hurt task progress.
             </p>
           </div>
           <div class="contrib-card method-card">
             <h3><span class="contrib-icon"><i class="fas fa-route"></i></span>Long-horizon novelty via successor distance</h3>
             <div class="eq">\(r^{\mathrm{int}}_{i,t}(s^i_t) = \min_{k \in [0,t)} d_{\phi_i}(s^i_k, s^i_t)\)</div>
             <p class="method-takeaway">
-              Each agent's <strong>intrinsic reward</strong> is its learned <strong>temporal distance</strong> to the closest state already visited, steering it toward temporally distant states.
+              Each agent learns a quasimetric successor distance on its own state space. The <strong>intrinsic reward</strong> is the minimum learned temporal distance to the states already visited in the episode, pushing agents toward <strong>temporally distant states</strong> rather than locally surprising ones.
             </p>
           </div>
         </div>
