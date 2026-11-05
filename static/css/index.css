@@ -334,6 +334,11 @@ body {
   line-height: 1.55;
 }
 
+.contrib-card .method-takeaway {
+  margin-top: 0.6rem;
+  text-align: center;
+}
+
 .contrib-card .eq {
   margin: 0.75rem 0 0.25rem;
   padding: 0.6rem 0.75rem;
