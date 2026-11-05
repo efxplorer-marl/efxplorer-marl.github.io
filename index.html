@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/bulma.min.css">
   <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="./static/css/index.css?v=21">
+  <link rel="stylesheet" href="./static/css/index.css?v=24">
   <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg?v=2">
 
   <script defer src="./static/js/fontawesome.all.min.js"></script>
@@ -51,7 +51,7 @@
 
           <div class="is-size-5 publication-authors">
             <span class="author-block">
-              <a href="https://scholar.google.com/citations?user=xR6tLVIAAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Sungil Son</a><sup>*</sup></span>&emsp;
+              <a href="https://sungilson.github.io/" target="_blank" rel="noopener noreferrer">Sungil Son</a><sup>*</sup></span>&emsp;
             <span class="author-block">
               <a href="https://junghoseong.github.io/" target="_blank" rel="noopener noreferrer">Hoseong Jung</a><sup>*</sup></span>&emsp;
             <span class="author-block">
@@ -101,7 +101,7 @@
           <div class="demo-block">
             <div class="compare-grid">
               <div class="compare-card">
-                <span class="compare-label is-baseline">Linear reward mixing &nbsp;\(r = r^{\mathrm{ext}} + \beta\, r^{\mathrm{int}}\)</span>
+                <span class="compare-label is-baseline">Baseline: MAPPO-Linear</span>
                 <video class="compare-media"
                        src="./figures/coordination_collapse.mp4"
                        poster="./static/images/poster_collapse.jpg"
@@ -109,11 +109,12 @@
                   Your browser does not support the video tag.
                 </video>
                 <p class="compare-caption">
-                  <strong>Coordination collapse.</strong> The intrinsic bonus distorts the objective.
+                  <strong>Coordination collapse.</strong> Naively adding exploration bonus distorts the objective.
                 </p>
+                <p class="compare-eq is-baseline">\(r = r^{\mathrm{ext}} + \beta\, r^{\mathrm{int}}\)</p>
               </div>
               <div class="compare-card">
-                <span class="compare-label is-ours">EFXPLORER &nbsp;\(\min\{ A^{\mathrm{ext}},\, V^{\mathrm{int}} - z \}\)</span>
+                <span class="compare-label is-ours">EFXPLORER</span>
                 <video class="compare-media"
                        src="./figures/emerge_coordination_efxplorer.mp4"
                        poster="./static/images/poster_efxplorer.jpg"
@@ -123,6 +124,7 @@
                 <p class="compare-caption">
                   <strong>Emergent coordination.</strong> Exploration is allowed only while the budget lasts and task progress is preserved.
                 </p>
+                <p class="compare-eq is-ours">\(\min\{ A^{\mathrm{ext}},\, V^{\mathrm{int}} - z \}\)</p>
               </div>
             </div>
           </div>
@@ -219,7 +221,7 @@
           <div class="contrib-card method-card">
             <h3><span class="contrib-icon"><i class="fas fa-layer-group"></i></span>Overview</h3>
             <p class="method-takeaway">
-              <strong class="method-name">EFXPLORER</strong> maximizes each agent's intrinsic return while ensuring the team's extrinsic return does not degrade. Via an <strong>epigraph reformulation</strong>, it alternates between policy updates under a stepwise min-bottleneck and updates of the exploration budgets.
+              <strong class="method-name">EFXPLORER</strong> maximizes each agent's intrinsic return while ensuring the team's extrinsic return does not degrade. Using an <strong>epigraph reformulation</strong>, it alternates between policy updates under a stepwise min-bottleneck and updates of the exploration budgets.
             </p>
           </div>
           <div class="contrib-card method-card">
@@ -238,7 +240,7 @@
           </div>
           <div class="contrib-card method-card">
             <h3><span class="contrib-icon"><i class="fas fa-route"></i></span>Long-horizon novelty via successor distance</h3>
-            <div class="eq">\(r^{\mathrm{int}}_{i,t}(s^i_t) = \min_{k \in [0,t)} d_{\phi_i}(s^i_k, s^i_t)\)</div>
+            <div class="eq">\(\textcolor{#1d4ed8}{r^{\mathrm{int}}_{i,t}(s^i_t)} = \min_{k \in [0,t)} d_{\phi_i}(s^i_k, s^i_t)\)</div>
             <p class="method-takeaway">
               Each agent learns a quasimetric successor distance on its own state space. The <strong>intrinsic reward</strong> is the minimum learned temporal distance to the states already visited in the episode, pushing agents toward <strong>temporally distant states</strong> rather than locally surprising ones.
             </p>
@@ -350,7 +352,10 @@
             <span class="tab-num">2</span><span class="tab-label">State Factorization</span>
           </button>
           <button class="ablation-tab" type="button" role="tab" aria-selected="false" data-slide="2">
-            <span class="tab-num">3</span><span class="tab-label">Feasibility Set</span>
+            <span class="tab-num">3</span><span class="tab-label">Intrinsic Reward</span>
+          </button>
+          <button class="ablation-tab" type="button" role="tab" aria-selected="false" data-slide="3">
+            <span class="tab-num">4</span><span class="tab-label">Feasibility Set</span>
           </button>
         </div>
 
@@ -359,11 +364,11 @@
             <img src="./static/images/Appx_hyperparam.png" class="section-figure" style="max-width: 960px;"
                  alt="Sensitivity analysis on VMAS-transport comparing MAPPO-Linear across beta values with EFXPLORER across budget update rates alpha_z.">
             <div class="ablation-eq">\[
-              \underbrace{z^{i} \leftarrow \alpha_z\,\hat{z}^{i} + (1-\alpha_z)\,z^{i}}_{\text{EFXPLORER}}
-              \quad\text{vs.}\quad
               \underbrace{r = r^{\mathrm{ext}} + \beta\, r^{\mathrm{int}}}_{\text{MAPPO-Linear}}
+              \quad\text{vs.}\quad
+              \underbrace{z^{i} \leftarrow \alpha_z\,\hat{z}^{i} + (1-\alpha_z)\,z^{i}}_{\text{EFXPLORER}}
             \]</div>
-            <p class="ablation-takeaway">In <strong class="method-name">EFXPLORER</strong>, varying the budget update rate \(\alpha_z\) only changes how quickly exploration expands, whereas a poor choice of the mixing coefficient \(\beta\) can lead to coordination collapse in <strong>MAPPO-Linear</strong>.</p>
+            <p class="ablation-takeaway">In <strong>MAPPO-Linear</strong>, a poor choice of the mixing coefficient \(\beta\) can lead to coordination collapse, whereas in <strong class="method-name">EFXPLORER</strong>, varying the budget update rate \(\alpha_z\) only changes how quickly exploration expands.</p>
           </div>
 
           <div class="ablation-slide" data-index="1">
@@ -371,18 +376,30 @@
                  alt="State factorization ablation across VMAS-balance, VMAS-give way, and VMAS-transport comparing EFX-MA, EFX-MA-Joint, EFX-MA-Obs, EFX-I, EFX-I-Joint, and EFX-I-Obs.">
             <div class="ablation-eq">\[
               r^{\mathrm{int}}_{i,t} = \min_{k \lt t} d_{\phi_i}(x_k, x_t),\qquad
-              x = \underbrace{s^i}_{\text{EFX (ours)}} \;\big|\; \underbrace{s}_{\text{Joint}} \;\big|\; \underbrace{o^i}_{\text{Obs}}
+              x = \underbrace{s^i}_{\text{Ours}} \;\big|\; \underbrace{s}_{\text{Joint}} \;\big|\; \underbrace{o^i}_{\text{Obs}}
             \]</div>
-            <p class="ablation-takeaway">Measuring novelty for the intrinsic reward on <strong>joint states</strong> suffers from high dimensionality, while measuring it on <strong>observations</strong> inherits teammate-induced non-stationarity.</p>
+            <p class="ablation-takeaway">Measuring successor distance on <strong>joint states</strong> suffers from high dimensionality, while measuring it on <strong>observations</strong> inherits teammate-induced non-stationarity.</p>
           </div>
 
           <div class="ablation-slide" data-index="2">
+            <img src="./static/images/ablation_intrinsic_reward.png" class="section-figure" style="max-width: 960px;"
+                 alt="Intrinsic reward ablation on VMAS-balance and MPE-corridor comparing EFX-MA with successor distance against Pseudo-counts, Entropy, and Network distillation.">
+            <div class="ablation-eq">\[
+              r^{\mathrm{int}}_{i,t} = \underbrace{\min_{k \lt t} d_{\phi_i}(s^i_k, s^i_t)}_{\text{Ours}}
+              \;\big|\; \underbrace{\big(N(s^i_t)+1\big)^{-1/2}}_{\text{Pseudo-counts}}
+              \;\big|\; \underbrace{-\log d(s^i_t)}_{\text{Entropy}}
+              \;\big|\; \underbrace{\big\lVert \hat{f}_{\theta}(s^i_t) - f(s^i_t) \big\rVert^2}_{\text{Network distillation}}
+            \]</div>
+            <p class="ablation-takeaway">Long-horizon <strong>successor distance</strong> outperforms short-term novelty bonuses (<strong>Pseudo-counts</strong>, <strong>Entropy</strong>, <strong>Network distillation</strong>), especially on <em>MPE-corridor</em>.</p>
+          </div>
+
+          <div class="ablation-slide" data-index="3">
             <img src="./static/images/Appx_ablation_outer_additional.png" class="section-figure" style="max-width: 960px;"
                  alt="Feasibility set ablation across VMAS-balance, VMAS-give way, and VMAS-transport comparing running reference EFX-MA and EFX-I against strict best-return EFX-MA-Strict and EFX-I-Strict.">
             <div class="ablation-eq">\[
               \begin{gathered}
               \mathcal{F}_k = \{\, m : \hat{J}^{\mathrm{ext}}_{k,m} > \bar{J}^{\mathrm{ext}}_k \,\} \\[0.4em]
-              \bar{J}^{\mathrm{ext}}_k = \underbrace{(1-\alpha_{\mathrm{ref}})\,\bar{J}^{\mathrm{ext}}_{k-1} + \alpha_{\mathrm{ref}}\,\hat{J}^{\mathrm{ext}}_{k-1,m^\ast}}_{\text{EFX (ours)}} \;\big|\; \underbrace{\max_{k'\le k} \hat{J}^{\mathrm{ext}}_{k'}}_{\text{Strict}}
+              \bar{J}^{\mathrm{ext}}_k = \underbrace{(1-\alpha_{\mathrm{ref}})\,\bar{J}^{\mathrm{ext}}_{k-1} + \alpha_{\mathrm{ref}}\,\hat{J}^{\mathrm{ext}}_{k-1,m^\ast}}_{\text{Ours}} \;\big|\; \underbrace{\max_{k'\le k} \hat{J}^{\mathrm{ext}}_{k'}}_{\text{Strict}}
               \end{gathered}
             \]</div>
             <p class="ablation-takeaway">A <strong>strict best-return threshold</strong> is vulnerable to noisy return spikes, which stalls budget growth.</p>
@@ -396,11 +413,11 @@
 <section class="section" id="bibtex">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
-    <pre><code>@inproceedings{son2026cooperative,
-  title     = {Cooperative Multi-Agent Reinforcement Learning via Epigraph-Form Guided Exploration},
-  author    = {Son, Sungil and Jung, Hoseong and Oh, Dahyun and Kim, H. Jin},
-  booktitle = {Advances in Neural Information Processing Systems},
-  year      = {2026}
+    <pre><code>@article{son2026cooperative,
+  title={Cooperative Multi-Agent Reinforcement Learning via Epigraph-Form Guided Exploration},
+  author={Son, Sungil and Jung, Hoseong and Oh, Dahyun and Kim, H. Jin},
+  journal={Advances in Neural Information Processing Systems},
+  year={2026}
 }</code></pre>
   </div>
 </section>
