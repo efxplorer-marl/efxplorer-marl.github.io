@@ -231,7 +231,7 @@
           </div>
           <div class="contrib-card method-card">
             <h3><span class="contrib-icon"><i class="fas fa-compress-alt"></i></span>Stepwise epigraph bottleneck</h3>
-            <div class="eq">\(\mathcal{B}^{\mathrm{epi}}_{i} = \min\{\textcolor{#b91c1c}{A^{\mathrm{ext}}_{\hat{\boldsymbol{\pi}}}(s_t,\mathbf{a}_t)},\; \textcolor{#1d4ed8}{S^{\mathrm{int}}_{i}(\tilde{s}^i_t,\mathbf{a}_t)}\}\)</div>
+            <div class="eq">\(\mathcal{B}^{\mathrm{epi}}_{i}(\tilde{s}^i_t,\mathbf{a}_t) \triangleq \min\{\textcolor{#b91c1c}{A^{\mathrm{ext}}_{\hat{\boldsymbol{\pi}}}(s_t,\mathbf{a}_t)},\; \textcolor{#1d4ed8}{S^{\mathrm{int}}_{i}(\tilde{s}^i_t,\mathbf{a}_t)}\},\qquad S^{\mathrm{int}}_{i}(\tilde{s}^i_t,\mathbf{a}_t) \triangleq \mathbb{E}_{\tau\sim\boldsymbol{\pi}}\Big[\sum_{k=t}^{\infty}\gamma^{k-t} r^{\mathrm{int}}_{i,k} - z^i_t \,\Big|\, \tilde{s}^i_t,\mathbf{a}_t\Big]\)</div>
             <p class="method-takeaway">
               The episode-level constraint is turned into a per-step signal by augmenting the state with the remaining budget. Each agent's update is driven by the smaller of the <strong>reference task advantage</strong> and its <strong>intrinsic surplus</strong>, so exploration proceeds only while it does not hurt task progress.
             </p>
