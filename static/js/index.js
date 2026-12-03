@@ -8,100 +8,46 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Top demonstration carousel. Slides marked data-staged stay in the source for later use.
-  var demoCarousel = document.getElementById('demo-carousel');
-  if (demoCarousel) {
-    var demoSlides = Array.prototype.slice.call(demoCarousel.querySelectorAll('.demo-slide:not([data-staged])'));
-    var demoDots = Array.prototype.slice.call(demoCarousel.querySelectorAll('.demo-dot:not([data-staged])'));
-    var demoPrev = document.getElementById('demo-prev');
-    var demoNext = document.getElementById('demo-next');
-    var currentDemo = 0;
-    var advanceTimer = null;
-
-    function clearAdvanceTimer() {
-      if (advanceTimer) {
-        clearTimeout(advanceTimer);
-        advanceTimer = null;
-      }
-    }
-
-    function showDemoSlide(index) {
-      var total = demoSlides.length;
-      if (!total) return;
-      clearAdvanceTimer();
-      currentDemo = (index + total) % total;
-
-      demoSlides.forEach(function (slide, i) {
-        var active = i === currentDemo;
-        slide.classList.toggle('is-active', active);
-        var videos = Array.prototype.slice.call(slide.querySelectorAll('video'));
-        videos.forEach(function (v) {
-          v._hasEnded = false;
-          if (active) {
-            try {
-              v.currentTime = 0;
-            } catch (e) {}
-            v.play().catch(function () {});
-          } else {
-            v.pause();
-          }
-        });
-      });
-
-      demoDots.forEach(function (dot, i) {
-        dot.classList.toggle('is-active', i === currentDemo);
-      });
-    }
-
-    // Auto-advance to the next slide when all videos in the active slide finish playing
-    demoSlides.forEach(function (slide, slideIdx) {
-      var videos = Array.prototype.slice.call(slide.querySelectorAll('video'));
-      videos.forEach(function (v) {
-        v.addEventListener('ended', function () {
-          if (slideIdx !== currentDemo) return;
-          v._hasEnded = true;
-          var allEnded = videos.every(function (vid) {
-            return vid._hasEnded || vid.ended;
-          });
-          if (allEnded) {
-            clearAdvanceTimer();
-            advanceTimer = setTimeout(function () {
-              showDemoSlide(currentDemo + 1);
-            }, 500);
-          }
-        });
-      });
-    });
-
-    demoDots.forEach(function (dot) {
-      dot.addEventListener('click', function () {
-        var idx = parseInt(dot.getAttribute('data-demo'), 10);
-        if (!isNaN(idx)) showDemoSlide(idx);
-      });
-    });
-
-    if (demoPrev) {
-      demoPrev.addEventListener('click', function () {
-        showDemoSlide(currentDemo - 1);
-      });
-    }
-    if (demoNext) {
-      demoNext.addEventListener('click', function () {
-        showDemoSlide(currentDemo + 1);
-      });
-    }
-
-    // Initialize first slide playback state
-    showDemoSlide(0);
-  }
-
-  // Sliding card carousels (Method components, Results). The method carousel also swaps its overview figure.
+  // Sliding card carousels (top demos, Method components, Results). The method carousel also swaps its
+  // overview figure; in the demo carousel only the visible slide's videos play, each from the start.
   Array.prototype.slice.call(document.querySelectorAll('.slide-carousel')).forEach(function (root) {
     var figs = Array.prototype.slice.call(root.querySelectorAll('.method-figure img'));
     var dots = Array.prototype.slice.call(root.querySelectorAll('.demo-dot'));
     var track = root.querySelector('.slide-track');
-    var total = track.children.length;
+    var slides = Array.prototype.slice.call(track.children);
+    var total = slides.length;
     var idx = 0;
+
+    function syncVideos(restart) {
+      slides.forEach(function (slide, i) {
+        Array.prototype.slice.call(slide.querySelectorAll('video')).forEach(function (v) {
+          if (i !== idx) {
+            v.pause();
+            return;
+          }
+          if (restart) {
+            try {
+              v.currentTime = 0;
+            } catch (e) {}
+            v.play().catch(function () {});
+          }
+        });
+      });
+    }
+    syncVideos(false);
+
+    // Carousels marked data-adaptive-height resize to the slide shown instead of the tallest slide.
+    var viewport = root.querySelector('.slide-viewport');
+    var adaptive = root.hasAttribute('data-adaptive-height');
+    function fitHeight() {
+      if (adaptive) viewport.style.height = slides[idx].offsetHeight + 'px';
+    }
+    if (adaptive && 'ResizeObserver' in window) {
+      var heightObserver = new ResizeObserver(fitHeight);
+      slides.forEach(function (slide) {
+        heightObserver.observe(slide);
+      });
+    }
 
     function show(index) {
       var prevIdx = idx;
@@ -116,6 +62,8 @@ document.addEventListener('DOMContentLoaded', function () {
       dots.forEach(function (dot, i) {
         dot.classList.toggle('is-active', i === idx);
       });
+      syncVideos(true);
+      fitHeight();
     }
 
     dots.forEach(function (btn) {
@@ -129,6 +77,54 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
   });
+
+  // Videos marked data-play-when-visible play only while at least half of them is on screen.
+  var lazyVideos = Array.prototype.slice.call(document.querySelectorAll('video[data-play-when-visible]'));
+  if (lazyVideos.length && 'IntersectionObserver' in window) {
+    var videoObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.play().catch(function () {});
+        } else {
+          entry.target.pause();
+        }
+      });
+    }, { threshold: 0.5 });
+    lazyVideos.forEach(function (v) {
+      videoObserver.observe(v);
+    });
+  }
+
+  // Training-progression video: stage buttons jump to a stage, and the stage playing is highlighted.
+  var progression = document.getElementById('progression-player');
+  if (progression) {
+    var progVideo = progression.querySelector('video');
+    var stages = Array.prototype.slice.call(progression.querySelectorAll('.stage-card'));
+    var starts = stages.map(function (s) {
+      return parseFloat(s.getAttribute('data-start'));
+    });
+
+    function markStage() {
+      var t = progVideo.currentTime;
+      var active = 0;
+      starts.forEach(function (start, i) {
+        if (t >= start - 0.05) active = i;
+      });
+      stages.forEach(function (s, i) {
+        s.classList.toggle('is-active', i === active);
+      });
+    }
+
+    stages.forEach(function (s, i) {
+      s.addEventListener('click', function () {
+        progVideo.currentTime = starts[i];
+        progVideo.play().catch(function () {});
+        markStage();
+      });
+    });
+    progVideo.addEventListener('timeupdate', markStage);
+    progVideo.addEventListener('seeked', markStage);
+  }
 
   // Ablation Study: 2x2 selector buttons
   var carousel = document.getElementById('ablation-carousel');

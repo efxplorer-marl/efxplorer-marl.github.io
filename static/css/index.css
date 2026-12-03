@@ -228,14 +228,30 @@ body {
   margin: 0 auto;
 }
 
-.demo-slide {
-  display: none;
-  margin-bottom: 1rem !important;
+/* The viewport takes the height of the slide shown (set in index.js). */
+.demo-carousel .slide-viewport {
+  transition: height 0.35s ease;
 }
 
-.demo-slide.is-active {
+.demo-carousel .slide-track {
+  align-items: flex-start;
+}
+
+.demo-carousel .slide-track > .demo-block {
+  margin: 0;
+}
+
+.demo-wide-media {
   display: block;
-  animation: ablationFadeIn 0.22s ease;
+  width: 100%;
+  aspect-ratio: 2560 / 754;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #0b0d12;
+}
+
+.demo-wide-captions {
+  margin-top: 0.15rem;
 }
 
 .demo-nav {
@@ -755,6 +771,86 @@ mjx-container[jax="CHTML"][display="true"] {
 
 .ablation-desc p:last-child {
   margin-bottom: 0;
+}
+
+/* Training progression: one video with stage buttons underneath */
+.progression-lead {
+  margin-bottom: 1.25rem;
+}
+
+.progression {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.progression-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #0b0d12;
+}
+
+.stage-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stage-card:hover {
+  border-color: #94a3b8;
+}
+
+.stage-card .stage-step {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.stage-card .stage-kills {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.stage-card .stage-text {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.stage-card.is-active {
+  border-color: #5b21b6;
+  box-shadow: 0 2px 8px rgba(91, 33, 182, 0.18);
+}
+
+.stage-card.is-active .stage-step,
+.stage-card.is-active .stage-kills {
+  color: #5b21b6;
+}
+
+@media screen and (max-width: 768px) {
+  .stage-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* BibTeX */
