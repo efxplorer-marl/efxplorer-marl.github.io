@@ -10,11 +10,11 @@
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/bulma.min.css">
   <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="./static/css/index.css?v=25">
+  <link rel="stylesheet" href="./static/css/index.css?v=26">
   <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg?v=2">
 
   <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script defer src="./static/js/index.js?v=9"></script>
+  <script defer src="./static/js/index.js?v=10"></script>
   <script>
     window.MathJax = {
       tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -96,64 +96,66 @@
       <h2 class="demo-question has-text-centered">How can a multi-agent team <span class="term-explore">discover new strategies</span><br>while <span class="term-task">preserving its existing coordination capabilities</span>?</h2>
 
       <div class="demo-carousel slide-carousel" id="demo-carousel" data-adaptive-height>
-        <div class="slide-viewport">
-          <div class="slide-track">
-            <!-- Demo Slide 1: SMAX 5m_vs_6m, re-enacted in StarCraft II -->
-            <div class="demo-block">
-              <h3 class="demo-title title is-4">SMAX <em>5m_vs_6m</em>: five Blue marines against six Red marines</h3>
-              <video class="demo-wide-media"
-                     src="./figures/smax_5m_vs_6m_comparison.mp4"
-                     poster="./static/images/poster_smax_comparison.jpg"
-                     autoplay muted playsinline controls preload="auto">
-                Your browser does not support the video tag.
-              </video>
-              <div class="compare-grid demo-wide-captions">
-                <div class="compare-card">
-                  <p class="compare-caption">
-                    <strong>Head-on engagement.</strong> The team advances into the larger enemy force and is eliminated after 17 time steps, with two enemies left.
-                  </p>
-                  <p class="compare-eq is-baseline">\(r = r^{\mathrm{ext}} + \beta\, r^{\mathrm{int}}\)</p>
-                </div>
-                <div class="compare-card">
-                  <p class="compare-caption">
-                    <strong>Explored maneuver.</strong> The team withdraws to the top edge, the pursuing enemy splits up, and the team defeats it a few marines at a time, winning after 74 time steps with three marines left.
-                  </p>
-                  <p class="compare-eq is-ours">\(\min\{ A^{\mathrm{ext}},\, V^{\mathrm{int}} - z \}\)</p>
-                </div>
+        <!-- One card for every demo: labels, captions and equations stay fixed; the title and both videos slide. -->
+        <div class="demo-block">
+          <div class="slide-viewport" data-fixed-height>
+            <div class="slide-track">
+              <div class="demo-heading">
+                <h3 class="demo-title title is-4">SMAX <em>5m_vs_6m</em></h3>
+                <p class="demo-legend"><span class="team-blue">Blue</span>: RL agents &emsp; <span class="team-red">Red</span>: scripted policy</p>
+              </div>
+              <div class="demo-heading">
+                <h3 class="demo-title title is-4">VMAS-balance</h3>
               </div>
             </div>
+          </div>
 
-            <!-- Demo Slide 2: VMAS-balance -->
-            <div class="demo-block">
-              <h3 class="demo-title title is-4">VMAS-balance</h3>
-              <div class="compare-grid">
-                <div class="compare-card">
-                  <span class="compare-label is-baseline">Baseline: MAPPO-Linear</span>
+          <div class="compare-grid">
+            <div class="compare-card">
+              <span class="compare-label is-baseline">Baseline: MAPPO-Linear</span>
+              <div class="slide-viewport compare-viewport">
+                <div class="slide-track">
+                  <video class="compare-media is-wide"
+                         src="./figures/smax_5m_vs_6m_baseline.mp4"
+                         poster="./static/images/poster_smax_baseline.jpg"
+                         autoplay muted playsinline controls preload="auto">
+                    Your browser does not support the video tag.
+                  </video>
                   <video class="compare-media"
                          src="./figures/coordination_collapse.mp4"
                          poster="./static/images/poster_collapse.jpg"
                          muted playsinline controls preload="metadata">
                     Your browser does not support the video tag.
                   </video>
-                  <p class="compare-caption">
-                    <strong>Coordination collapse.</strong> Naively adding exploration bonus distorts the objective.
-                  </p>
-                  <p class="compare-eq is-baseline">\(r = r^{\mathrm{ext}} + \beta\, r^{\mathrm{int}}\)</p>
                 </div>
-                <div class="compare-card">
-                  <span class="compare-label is-ours">EFXPLORER</span>
+              </div>
+              <p class="compare-caption">
+                <strong>Coordination collapse.</strong> Naively adding exploration bonus distorts the objective.
+              </p>
+              <p class="compare-eq is-baseline">\(r = r^{\mathrm{ext}} + \beta\, r^{\mathrm{int}}\)</p>
+            </div>
+            <div class="compare-card">
+              <span class="compare-label is-ours">EFXPLORER</span>
+              <div class="slide-viewport compare-viewport">
+                <div class="slide-track">
+                  <video class="compare-media is-wide"
+                         src="./figures/smax_5m_vs_6m_efxplorer.mp4"
+                         poster="./static/images/poster_smax_efxplorer.jpg"
+                         autoplay muted playsinline controls preload="auto">
+                    Your browser does not support the video tag.
+                  </video>
                   <video class="compare-media"
                          src="./figures/emerge_coordination_efxplorer.mp4"
                          poster="./static/images/poster_efxplorer.jpg"
                          muted playsinline controls preload="metadata">
                     Your browser does not support the video tag.
                   </video>
-                  <p class="compare-caption">
-                    <strong>Emergent coordination.</strong> Exploration is allowed only while the budget lasts and task progress is preserved.
-                  </p>
-                  <p class="compare-eq is-ours">\(\min\{ A^{\mathrm{ext}},\, V^{\mathrm{int}} - z \}\)</p>
                 </div>
               </div>
+              <p class="compare-caption">
+                <strong>Emergent coordination.</strong> Exploration is allowed only while the budget lasts and task progress is preserved.
+              </p>
+              <p class="compare-eq is-ours">\(\min\{ A^{\mathrm{ext}},\, V^{\mathrm{int}} - z \}\)</p>
             </div>
           </div>
         </div>
@@ -423,7 +425,7 @@
     <div class="result-block">
       <h3 class="result-title title is-4">Progressive Strategy Discovery</h3>
       <p class="section-lead progression-lead">
-        One <span class="method-name">EFXPLORER</span>-MAPPO training run on SMAX <em>5m_vs_6m</em>, evaluated before training and after 0.5M, 2M and 5.5M training steps, with one evaluation episode per stage re-enacted in StarCraft II. Select a stage to jump to it.
+        Strategies of <span class="method-name">EFXPLORER</span>-MAPPO on SMAX <em>5m_vs_6m</em> at successive stages of training.
       </p>
       <div class="progression" id="progression-player">
         <video class="progression-media"
@@ -436,23 +438,19 @@
         <div class="stage-strip">
           <button class="stage-card is-active" type="button" data-start="0">
             <span class="stage-step">Before training</span>
-            <span class="stage-kills">0 of 6 enemies defeated</span>
-            <span class="stage-text">The untrained team fires only four shots and is eliminated after 18 time steps.</span>
+            <span class="stage-text">Agents engage the numerically superior enemy without coordination.</span>
           </button>
           <button class="stage-card" type="button" data-start="12.75">
             <span class="stage-step">0.5M steps</span>
-            <span class="stage-kills">1 of 6 enemies defeated</span>
-            <span class="stage-text">The team withdraws to the top-left corner and the enemy follows in two groups. The team is eliminated after 27 time steps.</span>
+            <span class="stage-text">Individual exploration leads agents to discover new maneuvers.</span>
           </button>
           <button class="stage-card" type="button" data-start="30">
             <span class="stage-step">2M steps</span>
-            <span class="stage-kills">2 of 6 enemies defeated</span>
-            <span class="stage-text">The team holds the top-left edge for 65 time steps and defeats the two enemies that come after it, one at a time.</span>
+            <span class="stage-text">As learning stabilizes, task progress favors cooperative maneuvers under local numerical advantage.</span>
           </button>
           <button class="stage-card" type="button" data-start="66.25">
             <span class="stage-step">5.5M steps</span>
-            <span class="stage-kills">6 of 6 enemies defeated</span>
-            <span class="stage-text">The team withdraws along the left edge, defeats the two pursuers, then engages the remaining four and wins after 38 time steps with three marines left.</span>
+            <span class="stage-text">Agents refine kiting and focus fire to create and exploit local numerical advantages.</span>
           </button>
         </div>
       </div>

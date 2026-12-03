@@ -9,43 +9,59 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Sliding card carousels (top demos, Method components, Results). The method carousel also swaps its
-  // overview figure; in the demo carousel only the visible slide's videos play, each from the start.
+  // overview figure. A carousel may hold several viewports whose tracks move together (the top demo
+  // slides its title and each video column while labels and captions stay); only the shown slide's
+  // videos play, each from the start.
   Array.prototype.slice.call(document.querySelectorAll('.slide-carousel')).forEach(function (root) {
     var figs = Array.prototype.slice.call(root.querySelectorAll('.method-figure img'));
     var dots = Array.prototype.slice.call(root.querySelectorAll('.demo-dot'));
-    var track = root.querySelector('.slide-track');
-    var slides = Array.prototype.slice.call(track.children);
-    var total = slides.length;
+    var viewports = Array.prototype.slice.call(root.querySelectorAll('.slide-viewport'));
+    var tracks = viewports.map(function (vp) {
+      return vp.querySelector('.slide-track');
+    });
+    var total = tracks[0].children.length;
     var idx = 0;
 
+    function videosIn(el) {
+      return el.tagName === 'VIDEO' ? [el] : Array.prototype.slice.call(el.querySelectorAll('video'));
+    }
+
     function syncVideos(restart) {
-      slides.forEach(function (slide, i) {
-        Array.prototype.slice.call(slide.querySelectorAll('video')).forEach(function (v) {
-          if (i !== idx) {
-            v.pause();
-            return;
-          }
-          if (restart) {
-            try {
-              v.currentTime = 0;
-            } catch (e) {}
-            v.play().catch(function () {});
-          }
+      tracks.forEach(function (track) {
+        Array.prototype.slice.call(track.children).forEach(function (slide, i) {
+          videosIn(slide).forEach(function (v) {
+            if (i !== idx) {
+              v.pause();
+              return;
+            }
+            if (restart) {
+              try {
+                v.currentTime = 0;
+              } catch (e) {}
+              v.play().catch(function () {});
+            }
+          });
         });
       });
     }
     syncVideos(false);
 
-    // Carousels marked data-adaptive-height resize to the slide shown instead of the tallest slide.
-    var viewport = root.querySelector('.slide-viewport');
+    // Carousels marked data-adaptive-height resize each viewport to the slide shown instead of the tallest one;
+    // a viewport marked data-fixed-height keeps the tallest slide's height so the content below it stays put.
     var adaptive = root.hasAttribute('data-adaptive-height');
     function fitHeight() {
-      if (adaptive) viewport.style.height = slides[idx].offsetHeight + 'px';
+      if (!adaptive) return;
+      viewports.forEach(function (vp, k) {
+        if (vp.hasAttribute('data-fixed-height')) return;
+        vp.style.height = tracks[k].children[idx].offsetHeight + 'px';
+      });
     }
     if (adaptive && 'ResizeObserver' in window) {
       var heightObserver = new ResizeObserver(fitHeight);
-      slides.forEach(function (slide) {
-        heightObserver.observe(slide);
+      tracks.forEach(function (track) {
+        Array.prototype.slice.call(track.children).forEach(function (slide) {
+          heightObserver.observe(slide);
+        });
       });
     }
 
@@ -53,7 +69,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var prevIdx = idx;
       idx = (index + total) % total;
       if (idx === prevIdx) return;
-      track.style.transform = 'translateX(' + (-100 * idx) + '%)';
+      tracks.forEach(function (track) {
+        track.style.transform = 'translateX(' + (-100 * idx) + '%)';
+      });
       // The outgoing figure stays opaque underneath while the incoming one fades in on top.
       figs.forEach(function (img, i) {
         img.classList.toggle('is-prev', i === prevIdx);
